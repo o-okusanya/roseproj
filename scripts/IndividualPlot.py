@@ -28,7 +28,7 @@ class PlotIndividual(Initializer):
 
         if wind_stats:
             n_days, n_actual, n_expected, n_pct = wind_stats
-            subtitle = f"{n_days} days | {n_actual:,} of {n_expected:,} measurements ({n_pct}% operational)"
+            subtitle = f"{n_days} days | {n_pct}% operational"
         else:
             subtitle = f"{title_sd[:10]} to {title_ed[:10]}"
 
@@ -99,7 +99,7 @@ class PlotIndividual(Initializer):
 
         if wave_stats:
             w_days, w_actual, w_expected, w_pct = wave_stats
-            subtitle = f"{w_days} days | {w_actual:,} of {w_expected:,} measurements ({w_pct}% operational)"
+            subtitle = f"{w_days} days | {w_pct}% operational"
         else:
             subtitle = f"{title_sd[:10]} to {title_ed[:10]}"
 
@@ -174,8 +174,8 @@ class PlotIndividual(Initializer):
             n_days, n_actual, n_expected, n_pct = wind_stats
             subtitle = (
                 f"{w_days} days  |  "
-                f"Wave: {w_actual:,} of {w_expected:,} ({w_pct}%)  |  "
-                f"Wind: {n_actual:,} of {n_expected:,} ({n_pct}%)"
+                f"Wave: {w_pct}% operational  |  "
+                f"Wind: {n_pct}% operational"
             )
         else:
             subtitle = f"{title_sd[:10]} to {title_ed[:10]}"

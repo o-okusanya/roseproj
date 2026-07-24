@@ -69,3 +69,21 @@ class DirManager:
         path = os.path.join(OUTPUT_ROOT, "db")
         os.makedirs(path, exist_ok=True)
         return path
+
+    @staticmethod
+    def getThirtyDayIndividualWindDir():
+        path = os.path.join(OUTPUT_ROOT, "30day", "individual", "wnd")
+        os.makedirs(path, exist_ok=True)
+        return path
+
+    @staticmethod
+    def getThirtyDayIndividualWaveDir():
+        path = os.path.join(OUTPUT_ROOT, "30day", "individual", "wav")
+        os.makedirs(path, exist_ok=True)
+        return path
+
+    @staticmethod
+    def getThirtyDayCombinedDir():
+        path = os.path.join(OUTPUT_ROOT, "30day", "combined")
+        os.makedirs(path, exist_ok=True)
+        return path

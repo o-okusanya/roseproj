@@ -41,8 +41,8 @@ class GridPlot(Initializer):
             if wave_stats and wind_stats and st in wave_stats and st in wind_stats:
                 w_days, w_actual, w_expected, w_pct = wave_stats[st]
                 n_days, n_actual, n_expected, n_pct = wind_stats[st]
-                wave_sub = f"{w_actual:,} obs ({w_pct}%)"
-                wind_sub = f"{n_actual:,} obs ({n_pct}%)"
+                wave_sub = f"({w_pct}%)"
+                wind_sub = f"({n_pct}%)"
             else:
                 wave_sub = ""
                 wind_sub = ""
