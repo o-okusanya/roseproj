@@ -8,11 +8,53 @@ import pytz
 from datetime import datetime
 
 from src.api.CbibsApiQuery import CbibsApiQuery
+from src.api.CbibsApiAllStations import CbibsApiAllStations
 
 logger   = logging.getLogger(__name__)
 ROOT_DIR = r"C:\Users\ncbof\hypoxia\cbibsbaseproj\cbibsbase"
 
+# Cache station names so we only call the API once
+_STATION_NAMES_CACHE = {}
+
+def getStationNames():
+    """
+    Fetch all active station short and long names from the API.
+    Cached after first call so it only hits the API once per run.
+    Returns dict of {shortName: longName}
+    e.g. {"AN": "Annapolis", "SR": "Stingray Point"}
+    """
+    global _STATION_NAMES_CACHE
+    if _STATION_NAMES_CACHE:
+        return _STATION_NAMES_CACHE
+
+    try:
+        api      = CbibsApiAllStations(ROOT_DIR)
+        stations = api.getCbibsAllStations(active=True)
+        _STATION_NAMES_CACHE = {
+            st.stationShortName: st.stationLongName
+            for st in stations
+        }
+        logger.info(f"Loaded {len(_STATION_NAMES_CACHE)} station names from API")
+    except Exception as e:
+        logger.error(f"Could not fetch station names: {e} — using empty dict")
+        _STATION_NAMES_CACHE = {}
+
+    return _STATION_NAMES_CACHE
+
+
 class APIConfig:
+    def getActiveStations(self):
+        """Fetch all active CBIBS station codes from the API."""
+        try:
+            api      = CbibsApiAllStations(ROOT_DIR)
+            stations = api.getCbibsAllStations(active=True)
+            codes    = [st.stationShortName for st in stations]
+            logger.info(f"Active stations: {codes}")
+            return codes
+        except Exception as e:
+            logger.error(f"Could not fetch active stations: {e}")
+            return []
+
     def fetch_var(self, var, sd=None, ed=None):
         # All dates are UTC — API returns UTC, never assume local time
         sd_str = sd or self.sd

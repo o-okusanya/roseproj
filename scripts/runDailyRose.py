@@ -7,6 +7,7 @@ from scripts.IndividualPlot import PlotIndividual
 from scripts.NoDataPlot import NoDataPlot
 from cfg.databaseconfig import database_wave, database_wind
 from cfg.dirconfig import DirManager
+from cfg.apiconfig import getStationNames
 
 setup_logging()
 
@@ -15,12 +16,7 @@ TIME_RANGE   = 1
 MIN_ROWS     = 120   # 12 hours at 6 min intervals
 ROOT_DIR     = r"C:\Users\ncbof\hypoxia\roseproj\dataOutput"
 
-STATION_NAMES = {
-    "AN": "Annapolis",      "SR": "Stingray Point",
-    "PL": "Point Lookout",  "UP": "Upper Potomac",
-    "GR": "Gooses Reef",    "BH": "Baltimore Harbour",
-    "YS": "York Spit"
-}
+STATION_NAMES = getStationNames()
 
 class RunDaily(GridPlot, PlotIndividual):
     def run(self, stations):
@@ -44,7 +40,7 @@ class RunDaily(GridPlot, PlotIndividual):
             try:
                 wave, wind, currents = self.getData()
 
-                # ── Wave ────────────────────────────────────────
+                # Wave
                 if wave.empty or wave["wave_height"].notna().sum() < MIN_ROWS:
                     logger.warning(f"Insufficient wave data for {station} — placeholder")
                     dirs.removePlot(dirs.getIndividualWavePath(station, TIME_RANGE, "html"))
@@ -67,7 +63,7 @@ class RunDaily(GridPlot, PlotIndividual):
                         output_dir = dirs.getIndividualDir(station, TIME_RANGE)
                     )
 
-                # ── Wind ────────────────────────────────────────
+                # Wind
                 if wind.empty or wind["wind_speed"].notna().sum() < MIN_ROWS:
                     logger.warning(f"Insufficient wind data for {station} — placeholder")
                     dirs.removePlot(dirs.getIndividualWindPath(station, TIME_RANGE, "html"))
@@ -90,7 +86,7 @@ class RunDaily(GridPlot, PlotIndividual):
                         output_dir = dirs.getIndividualDir(station, TIME_RANGE)
                     )
 
-                # ── Currents ─────────────────────────────────────
+                # Currents
                 if currents.empty or currents["current_speed"].notna().sum() < MIN_ROWS:
                     logger.warning(f"Insufficient currents data for {station} — placeholder")
                     dirs.removePlot(dirs.getIndividualCurrentsPath(station, TIME_RANGE, "html"))
@@ -131,7 +127,12 @@ class RunDaily(GridPlot, PlotIndividual):
 
 
 if __name__ == "__main__":
-    RunDaily().run(STATIONS)
-
-if __name__ == "__main__":
-    RunDaily().run(STATIONS)
+    pipeline = RunDaily()   # or RunWeekly, Run30Day, etc.
+    try:
+        stations = pipeline.getActiveStations()
+        if not stations:
+            raise ValueError("Empty station list")
+    except Exception as e:
+        logger.error(f"Could not fetch stations: {e} — using fallback")
+        stations = ['AN', 'SR', 'PL', 'UP', 'GR', 'BH', 'YS']
+    pipeline.run(stations)

@@ -205,23 +205,23 @@ class Initializer(APIConfig):
             labels=dir_labels,
             include_lowest=True
         )
-        wave["spd_bin"] = pd.cut(
+        wave["hgt_bin"] = pd.cut(  # ← was spd_bin
             wave["wave_height"],
             bins=hgt_bins,
             labels=hgt_labels,
             include_lowest=True
         )
         wavegrouped = (
-            wave.groupby(["dir_bin", "spd_bin"], observed=True)
-                .size()
-                .reset_index(name="count")
+            wave.groupby(["dir_bin", "hgt_bin"], observed=True)  # ← was spd_bin
+            .size()
+            .reset_index(name="count")
         )
 
         full_grid = pd.DataFrame(
-            [(d, s) for d in dir_labels for s in hgt_labels],
-            columns=["dir_bin", "spd_bin"]
+            [(d, h) for d in dir_labels for h in hgt_labels],
+            columns=["dir_bin", "hgt_bin"]  # ← was spd_bin
         )
-        wavegrouped = full_grid.merge(wavegrouped, on=["dir_bin", "spd_bin"], how="left").fillna(0)
+        wavegrouped = full_grid.merge(wavegrouped, on=["dir_bin", "hgt_bin"], how="left").fillna(0)
         wavegrouped["count"] = wavegrouped["count"].astype(int)
 
         dir_totals = wavegrouped.groupby("dir_bin", observed=True)["count"].transform("sum")
@@ -229,7 +229,7 @@ class Initializer(APIConfig):
 
         logger.debug(f"Wave grouped shape: {wavegrouped.shape}")
         return wavegrouped
-
+    
     def WindBins(self, wind):
         wind["dir_bin"] = pd.cut(
             wind["wind_dir"],

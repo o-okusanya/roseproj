@@ -6,6 +6,7 @@ import plotly.express as px
 import plotly.graph_objects as go
 from plotly.subplots import make_subplots
 from scripts.Initial import Initializer, hgt_labels, dir_labels, spd_labels, current_spd_labels
+from cfg.apiconfig import getStationNames
 
 # Color palettes
 hgt_colors     = dict(zip(hgt_labels, ["#E0F7FA", "#4DD0E1", "#0097A7", "#006064", "#002F35"]))
@@ -15,15 +16,7 @@ current_colors = dict(zip(current_spd_labels, ["#E8F8F5", "#A3E4D7", "#48C9B0", 
 GREY_COLOR     = "#CCCCCC"
 DARK_GREY      = "#999999"
 
-station_names = {
-    "AN": "Annapolis",
-    "SR": "Stingray Point",
-    "PL": "Point Lookout",
-    "BH": "Baltimore Harbor",
-    "GR": "Gooses Reef",
-    "YS": "York Spit",
-    "UP": "Upper Potomac"
-}
+station_names = getStationNames()
 
 howtoread = """
 <b>How to Read the Roses</b><br><br>
@@ -55,7 +48,7 @@ class GridPlot(Initializer):
         fig.add_trace(dummy_trace, row=row, col=col)
 
     def buildGrid(self, wave_results, wind_results, fname, wave_stats=None, wind_stats=None,
-                  current_results=None, current_stats=None):
+                  current_results=None, current_stats=None, timestamp = None):
         stations = list(set(
             list(wave_results.keys()) +
             list(wind_results.keys()) +
@@ -175,11 +168,14 @@ class GridPlot(Initializer):
                     self._add_nodata_trace(fig, row, 3, "Currents", show_legend=not seen_nodata)
                     seen_nodata = True
 
-        fig.update_polars(angularaxis=dict(direction="clockwise", rotation=90))
+        fig.update_polars(
+            angularaxis=dict(direction="clockwise", rotation=90),
+            radialaxis=dict(showticklabels=False, ticks=""))
 
         fig.update_layout(
             title=dict(
-                text=f"{fname}<br><br><sup>{howtoread}</sup>",
+                text=f"{fname}<br><br><sup>{howtoread}</sup>"
+                     + (f"<br><sup>Updated: {timestamp}</sup>" if timestamp else ""),
                 x=0.5, xanchor="center", y=0.98, yanchor="top",
             ),
             margin=dict(t=380),

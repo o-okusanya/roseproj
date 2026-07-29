@@ -7,20 +7,15 @@ from scripts.IndividualPlot import PlotIndividual
 from scripts.NoDataPlot import NoDataPlot
 from cfg.databaseconfig import database_wave, database_wind
 from cfg.dirconfig import DirManager
+from cfg.apiconfig import getStationNames
 
 setup_logging()
 
-STATIONS   = ['AN', 'SR', 'PL', 'UP', 'GR', 'BH', 'YS']
 TIME_RANGE = 7
 MIN_ROWS   = 120
 ROOT_DIR   = r"C:\Users\ncbof\hypoxia\roseproj\dataOutput"
 
-STATION_NAMES = {
-    "AN": "Annapolis",      "SR": "Stingray Point",
-    "PL": "Point Lookout",  "UP": "Upper Potomac",
-    "GR": "Gooses Reef",    "BH": "Baltimore Harbour",
-    "YS": "York Spit"
-}
+STATION_NAMES = getStationNames()
 
 class RunWeekly(GridPlot, PlotIndividual):
     def run(self, stations):
@@ -136,4 +131,12 @@ class RunWeekly(GridPlot, PlotIndividual):
 
 
 if __name__ == "__main__":
-    RunWeekly().run(STATIONS)
+    pipeline = RunWeekly()
+    try:
+        stations = pipeline.getActiveStations()
+        if not stations:
+            raise ValueError("Empty station list")
+    except Exception as e:
+        logger.error(f"Could not fetch stations: {e} — using fallback")
+        stations = ['AN', 'SR', 'PL', 'UP', 'GR', 'BH', 'YS']
+    pipeline.run(stations)
