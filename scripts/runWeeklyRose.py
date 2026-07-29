@@ -10,7 +10,7 @@ from cfg.dirconfig import DirManager
 
 setup_logging()
 
-STATIONS   = ['AN', 'SR', 'PL', 'UP', 'GR']
+STATIONS   = ['AN', 'SR', 'PL', 'UP', 'GR', 'BH', 'YS']
 TIME_RANGE = 7
 MIN_ROWS   = 120
 ROOT_DIR   = r"C:\Users\ncbof\hypoxia\roseproj\dataOutput"
@@ -18,7 +18,8 @@ ROOT_DIR   = r"C:\Users\ncbof\hypoxia\roseproj\dataOutput"
 STATION_NAMES = {
     "AN": "Annapolis",      "SR": "Stingray Point",
     "PL": "Point Lookout",  "UP": "Upper Potomac",
-    "GR": "Gooses Reef"
+    "GR": "Gooses Reef",    "BH": "Baltimore Harbour",
+    "YS": "York Spit"
 }
 
 class RunWeekly(GridPlot, PlotIndividual):
@@ -33,14 +34,16 @@ class RunWeekly(GridPlot, PlotIndividual):
 
         wave_results = {}
         wind_results = {}
+        curr_results = {}
         wave_stats   = {}
         wind_stats   = {}
+        curr_stats   = {}
 
         for station in stations:
             full_name = STATION_NAMES.get(station, station)
             self.setupParameters(station=station, sd=sd, ed=ed)
             try:
-                wave, wind = self.getData()
+                wave, wind, currents = self.getData()
 
                 # ── Wave ────────────────────────────────────────
                 if wave.empty or wave["wave_height"].notna().sum() < MIN_ROWS:
@@ -59,10 +62,10 @@ class RunWeekly(GridPlot, PlotIndividual):
                     wave_results[station] = wave_grouped
                     self.plotWave(
                         wave_grouped,
-                        fname=f"{station}_weekly_wave",
+                        fname      = f"{station}_weekly_wave",
                         sd=sd, ed=ed,
-                        wave_stats=w_stats,
-                        output_dir=dirs.getIndividualDir(station, TIME_RANGE)
+                        wave_stats = w_stats,
+                        output_dir = dirs.getIndividualDir(station, TIME_RANGE)
                     )
 
                 # ── Wind ────────────────────────────────────────
@@ -82,29 +85,53 @@ class RunWeekly(GridPlot, PlotIndividual):
                     wind_results[station] = wind_grouped
                     self.plotWind(
                         wind_grouped,
-                        fname=f"{station}_weekly_wind",
+                        fname      = f"{station}_weekly_wind",
                         sd=sd, ed=ed,
-                        wind_stats=n_stats,
-                        output_dir=dirs.getIndividualDir(station, TIME_RANGE)
+                        wind_stats = n_stats,
+                        output_dir = dirs.getIndividualDir(station, TIME_RANGE)
+                    )
+
+                # ── Currents ─────────────────────────────────────
+                if currents.empty or currents["current_speed"].notna().sum() < MIN_ROWS:
+                    logger.warning(f"Insufficient currents data for {station} — placeholder")
+                    dirs.removePlot(dirs.getIndividualCurrentsPath(station, TIME_RANGE, "html"))
+                    dirs.removePlot(dirs.getIndividualCurrentsPath(station, TIME_RANGE, "svg"))
+                    NoDataPlot.buildAndSave(
+                        full_name, "currents", sd, ed,
+                        dirs.getIndividualCurrentsPath(station, TIME_RANGE)
+                    )
+                else:
+                    c_stats               = self.getMeasurementStats(currents, sd, ed, "current_speed")
+                    curr_stats[station]   = c_stats
+                    curr_grouped          = self.CurrentsBins(currents)
+                    curr_results[station] = curr_grouped
+                    self.plotCurrents(
+                        curr_grouped,
+                        fname      = f"{station}_weekly_currents",
+                        sd=sd, ed=ed,
+                        curr_stats = c_stats,
+                        output_dir = dirs.getIndividualDir(station, TIME_RANGE)
                     )
 
             except Exception as e:
                 logger.error(f"Skipping {station}: {e}")
 
-        if not wave_results and not wind_results:
+        if not wave_results and not wind_results and not curr_results:
             logger.error("No data — nothing to plot")
             return
 
         fig = self.buildGrid(
             wave_results, wind_results,
-            fname      = f"Weekly Rose — {sd[:10]} to {ed[:10]}",
-            wave_stats = wave_stats,
-            wind_stats = wind_stats
+            fname           = f"Weekly Rose — {sd[:10]} to {ed[:10]}",
+            wave_stats      = wave_stats,
+            wind_stats      = wind_stats,
+            current_results = curr_results,
+            current_stats   = curr_stats
         )
         self.save(
             fig,
-            fname=f"weekly_rose_{date_str}",
-            output_dir=dirs.getCombinedDir(TIME_RANGE)
+            fname      = f"weekly_rose_{date_str}",
+            output_dir = dirs.getCombinedDir(TIME_RANGE)
         )
 
 

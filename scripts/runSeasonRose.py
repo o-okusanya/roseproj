@@ -10,36 +10,37 @@ from cfg.seasonconfig import lastseason, currentseason
 
 setup_logging()
 
-STATIONS = ['AN', 'SR', 'PL', 'UP', 'GR']
+STATIONS   = ['AN', 'SR', 'PL', 'UP', 'GR', 'BH', 'YS']
 MIN_ROWS = 120
 ROOT_DIR = r"C:\Users\ncbof\hypoxia\roseproj\dataOutput"
 
 STATION_NAMES = {
     "AN": "Annapolis",      "SR": "Stingray Point",
     "PL": "Point Lookout",  "UP": "Upper Potomac",
-    "GR": "Gooses Reef"
+    "GR": "Gooses Reef",    "BH": "Baltimore Harbour",
+    "YS": "York Spit"
 }
 
 class RunSeasonal(GridPlot, PlotIndividual):
     def run(self, stations, testing=False):
         dirs = DirManager(ROOT_DIR)
 
-        # Use currentseason() for testing/incremental daily active season updates,
-        # or lastseason() for processing the most recently completed season.
         season, year, sd, ed = currentseason() if testing else lastseason()
 
         logger.info(f"[seasonal] {season.title()} {year} — {sd} -> {ed}")
 
         wave_results = {}
         wind_results = {}
+        curr_results = {}
         wave_stats   = {}
         wind_stats   = {}
+        curr_stats   = {}
 
         for station in stations:
             full_name = STATION_NAMES.get(station, station)
             self.setupParameters(station=station, sd=sd, ed=ed)
             try:
-                wave, wind = self.getData()
+                wave, wind, currents = self.getData()
 
                 # ── Wave ────────────────────────────────────────
                 if wave.empty or wave["wave_height"].notna().sum() < MIN_ROWS:
@@ -85,18 +86,41 @@ class RunSeasonal(GridPlot, PlotIndividual):
                         output_dir = dirs.getSeasonalDir(year, season)
                     )
 
+                # ── Currents ─────────────────────────────────────
+                if currents.empty or currents["current_speed"].notna().sum() < MIN_ROWS:
+                    logger.warning(f"Insufficient currents data for {station} — placeholder")
+                    dirs.removePlot(dirs.getSeasonalPlotPath(year, season, size="currents"))
+                    NoDataPlot.buildAndSave(
+                        full_name, "currents", sd, ed,
+                        dirs.getSeasonalPlotPath(year, season, size="currents")
+                    )
+                else:
+                    c_stats               = self.getMeasurementStats(currents, sd, ed, "current_speed")
+                    curr_stats[station]   = c_stats
+                    curr_grouped          = self.CurrentsBins(currents)
+                    curr_results[station] = curr_grouped
+                    self.plotCurrents(
+                        curr_grouped,
+                        fname      = f"{station}_{season}_{year}_currents",
+                        sd=sd, ed=ed,
+                        curr_stats = c_stats,
+                        output_dir = dirs.getSeasonalDir(year, season)
+                    )
+
             except Exception as e:
                 logger.error(f"Skipping {station}: {e}")
 
-        if not wave_results and not wind_results:
+        if not wave_results and not wind_results and not curr_results:
             logger.error("No data — nothing to plot")
             return
 
         fig = self.buildGrid(
             wave_results, wind_results,
-            fname      = f"{season.title()} {year} Rose — {sd[:10]} to {ed[:10]}",
-            wave_stats = wave_stats,
-            wind_stats = wind_stats
+            fname           = f"{season.title()} {year} Rose — {sd[:10]} to {ed[:10]}",
+            wave_stats      = wave_stats,
+            wind_stats      = wind_stats,
+            current_results = curr_results,
+            current_stats   = curr_stats
         )
         self.save(
             fig,
@@ -106,5 +130,4 @@ class RunSeasonal(GridPlot, PlotIndividual):
 
 
 if __name__ == "__main__":
-    # Pass testing=True to generate the active in-progress season (Summer 2026 for July)
-    RunSeasonal().run(STATIONS, testing=False)
+    RunSeasonal().run(STATIONS, testing=True)

@@ -9,14 +9,15 @@ from cfg.dirconfig import DirManager
 
 setup_logging()
 
-STATIONS = ['AN', 'SR', 'PL', 'UP', 'GR']
+STATIONS   = ['AN', 'SR', 'PL', 'UP', 'GR', 'BH', 'YS']
 MIN_ROWS = 120
 ROOT_DIR = r"C:\Users\ncbof\hypoxia\roseproj\dataOutput"
 
 STATION_NAMES = {
     "AN": "Annapolis",      "SR": "Stingray Point",
     "PL": "Point Lookout",  "UP": "Upper Potomac",
-    "GR": "Gooses Reef"
+    "GR": "Gooses Reef",    "BH": "Baltimore Harbour",
+    "YS": "York Spit"
 }
 
 class RunRolling24(PlotIndividual):
@@ -32,7 +33,7 @@ class RunRolling24(PlotIndividual):
             full_name = STATION_NAMES.get(station, station)
             self.setupParameters(station=station, sd=sd, ed=ed)
             try:
-                wave, wind = self.getData()
+                wave, wind, currents = self.getData()
 
                 # ── Wave ────────────────────────────────────────
                 if wave.empty or wave["wave_height"].notna().sum() < MIN_ROWS:
@@ -73,6 +74,26 @@ class RunRolling24(PlotIndividual):
                         fname      = "wind_wr",
                         sd=sd, ed=ed,
                         wind_stats = n_stats,
+                        output_dir = dirs.getRollingDir(station)
+                    )
+
+                # ── Currents ─────────────────────────────────────
+                if currents.empty or currents["current_speed"].notna().sum() < MIN_ROWS:
+                    logger.warning(f"Insufficient currents data for {station} — placeholder")
+                    dirs.removePlot(dirs.getRollingCurrentsPath(station, "html"))
+                    dirs.removePlot(dirs.getRollingCurrentsPath(station, "svg"))
+                    NoDataPlot.buildAndSave(
+                        full_name, "currents", sd, ed,
+                        dirs.getRollingCurrentsPath(station)
+                    )
+                else:
+                    c_stats          = self.getMeasurementStats(currents, sd, ed, "current_speed")
+                    curr_grouped     = self.CurrentsBins(currents)
+                    self.plotCurrents(
+                        curr_grouped,
+                        fname      = "currents_wr",
+                        sd=sd, ed=ed,
+                        curr_stats = c_stats,
                         output_dir = dirs.getRollingDir(station)
                     )
 
