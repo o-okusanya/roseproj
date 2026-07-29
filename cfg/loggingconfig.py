@@ -1,21 +1,24 @@
+# cfg/loggingconfig.py
 import sys
 import logging
 import os
 
-# Add cbibsbaseproj to path once here — all pipelines get it via setup_logging()
 sys.path.append(r"C:\Users\ncbof\hypoxia\cbibsbaseproj")
 sys.path.append(r"C:\Users\ncbof\hypoxia\cbibsbaseproj\cbibsbase")
 
+ROOT_DIR = r"C:\Users\ncbof\hypoxia\roseproj\dataOutput"
+
 def setup_logging():
-    log_dir = r"C:\Users\ncbof\hypoxia\roseproj\logs"
-    os.makedirs(log_dir, exist_ok=True)
+    from cfg.dirconfig import DirManager
+    dirs = DirManager(ROOT_DIR)
+    dirs.createAll()
+
+    log_path = dirs.getLogPath("rose.log")
     logging.basicConfig(
         level=logging.DEBUG,
         format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",
         handlers=[
-            logging.FileHandler(
-                r"C:\Users\ncbof\hypoxia\roseproj\logs\rose.log"
-            ),
+            logging.FileHandler(log_path),
             logging.StreamHandler()
         ]
     )

@@ -4,15 +4,26 @@ from cfg.loggingconfig import setup_logging
 from datetime import datetime, timedelta, timezone
 from scripts.GridPlot import GridPlot
 from scripts.IndividualPlot import PlotIndividual
+from scripts.NoDataPlot import NoDataPlot
 from cfg.databaseconfig import database_wave, database_wind
 from cfg.dirconfig import DirManager
 
 setup_logging()
 
-STATIONS = ['AN', 'SR', 'PL', 'UP', 'GR']
+STATIONS   = ['AN', 'SR', 'PL', 'UP', 'GR']
+TIME_RANGE = 7
+MIN_ROWS   = 120
+ROOT_DIR   = r"C:\Users\ncbof\hypoxia\roseproj\dataOutput"
+
+STATION_NAMES = {
+    "AN": "Annapolis",      "SR": "Stingray Point",
+    "PL": "Point Lookout",  "UP": "Upper Potomac",
+    "GR": "Gooses Reef"
+}
 
 class RunWeekly(GridPlot, PlotIndividual):
     def run(self, stations):
+        dirs     = DirManager(ROOT_DIR)
         now      = datetime.now(timezone.utc)
         ed       = now.strftime("%Y-%m-%dT%H:%M:%SZ")
         sd       = (now - timedelta(days=7)).strftime("%Y-%m-%dT%H:%M:%SZ")
@@ -26,45 +37,56 @@ class RunWeekly(GridPlot, PlotIndividual):
         wind_stats   = {}
 
         for station in stations:
+            full_name = STATION_NAMES.get(station, station)
             self.setupParameters(station=station, sd=sd, ed=ed)
             try:
                 wave, wind = self.getData()
-                if wave.empty or wind.empty:
-                    logger.warning(f"No data for {station} — skipping")
-                    continue
 
-                database_wave(self, wave)
-                database_wind(self, wind)
+                # ── Wave ────────────────────────────────────────
+                if wave.empty or wave["wave_height"].notna().sum() < MIN_ROWS:
+                    logger.warning(f"Insufficient wave data for {station} — placeholder")
+                    dirs.removePlot(dirs.getIndividualWavePath(station, TIME_RANGE, "html"))
+                    dirs.removePlot(dirs.getIndividualWavePath(station, TIME_RANGE, "svg"))
+                    NoDataPlot.buildAndSave(
+                        full_name, "wave", sd, ed,
+                        dirs.getIndividualWavePath(station, TIME_RANGE)
+                    )
+                else:
+                    database_wave(self, wave)
+                    w_stats               = self.getMeasurementStats(wave, sd, ed, "wave_height")
+                    wave_stats[station]   = w_stats
+                    wave_grouped          = self.WaveBins(wave)
+                    wave_results[station] = wave_grouped
+                    self.plotWave(
+                        wave_grouped,
+                        fname=f"{station}_weekly_wave",
+                        sd=sd, ed=ed,
+                        wave_stats=w_stats,
+                        output_dir=dirs.getIndividualDir(station, TIME_RANGE)
+                    )
 
-                w_stats = self.getMeasurementStats(wave, sd, ed, "wave_height")
-                n_stats = self.getMeasurementStats(wind, sd, ed, "wind_speed")
-
-                wave_stats[station] = w_stats
-                wind_stats[station] = n_stats
-
-                wave_grouped = self.WaveBins(wave)
-                wind_grouped = self.WindBins(wind)
-
-                wave_results[station] = wave_grouped
-                wind_results[station] = wind_grouped
-
-                # Individual wind plot
-                self.plotWind(
-                    wind_grouped,
-                    fname      = f"{station}_weekly_wind",
-                    sd=sd, ed=ed,
-                    wind_stats = n_stats,
-                    output_dir = DirManager.getWeeklyIndividualWindDir()
-                )
-
-                # Individual wave plot
-                self.plotWave(
-                    wave_grouped,
-                    fname      = f"{station}_weekly_wave",
-                    sd=sd, ed=ed,
-                    wave_stats = w_stats,
-                    output_dir = DirManager.getWeeklyIndividualWaveDir()
-                )
+                # ── Wind ────────────────────────────────────────
+                if wind.empty or wind["wind_speed"].notna().sum() < MIN_ROWS:
+                    logger.warning(f"Insufficient wind data for {station} — placeholder")
+                    dirs.removePlot(dirs.getIndividualWindPath(station, TIME_RANGE, "html"))
+                    dirs.removePlot(dirs.getIndividualWindPath(station, TIME_RANGE, "svg"))
+                    NoDataPlot.buildAndSave(
+                        full_name, "wind", sd, ed,
+                        dirs.getIndividualWindPath(station, TIME_RANGE)
+                    )
+                else:
+                    database_wind(self, wind)
+                    n_stats               = self.getMeasurementStats(wind, sd, ed, "wind_speed")
+                    wind_stats[station]   = n_stats
+                    wind_grouped          = self.WindBins(wind)
+                    wind_results[station] = wind_grouped
+                    self.plotWind(
+                        wind_grouped,
+                        fname=f"{station}_weekly_wind",
+                        sd=sd, ed=ed,
+                        wind_stats=n_stats,
+                        output_dir=dirs.getIndividualDir(station, TIME_RANGE)
+                    )
 
             except Exception as e:
                 logger.error(f"Skipping {station}: {e}")
@@ -73,14 +95,17 @@ class RunWeekly(GridPlot, PlotIndividual):
             logger.error("No data — nothing to plot")
             return
 
-        # Combined grid
         fig = self.buildGrid(
             wave_results, wind_results,
             fname      = f"Weekly Rose — {sd[:10]} to {ed[:10]}",
             wave_stats = wave_stats,
             wind_stats = wind_stats
         )
-        self.save(fig, fname=f"weekly_rose_{date_str}", output_dir=DirManager.getWeeklyCombinedDir())
+        self.save(
+            fig,
+            fname=f"weekly_rose_{date_str}",
+            output_dir=dirs.getCombinedDir(TIME_RANGE)
+        )
 
 
 if __name__ == "__main__":

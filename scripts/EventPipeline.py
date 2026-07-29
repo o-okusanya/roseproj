@@ -3,18 +3,29 @@ logger = logging.getLogger(__name__)
 from cfg.loggingconfig import setup_logging
 from datetime import datetime, timedelta, timezone
 from scripts.GridPlot import GridPlot
+from scripts.IndividualPlot import PlotIndividual
+from scripts.NoDataPlot import NoDataPlot
 from cfg.databaseconfig import database_wave, database_wind
 from cfg.dirconfig import DirManager
 
 setup_logging()
 
-class PipelineEventGrid(GridPlot):
+STATION_NAMES = {
+    "AN": "Annapolis",      "SR": "Stingray Point",
+    "PL": "Point Lookout",  "UP": "Upper Potomac",
+    "GR": "Gooses Reef"
+}
+MIN_ROWS = 120
+ROOT_DIR = r"C:\Users\ncbof\hypoxia\roseproj\dataOutput"
+
+class PipelineEventGrid(GridPlot, PlotIndividual):
     def runEvent(self, stations, event_name, event_sd, event_ed, window_days=1):
         event_display = event_name.replace("_", " ")
+        dirs          = DirManager(ROOT_DIR)
 
         sd_dt      = datetime.strptime(event_sd, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
         ed_dt      = datetime.strptime(event_ed, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
-        output_dir = DirManager.getEventDir(event_name)
+        output_dir = dirs.getEventDir(event_name.replace(" ", "_"))
 
         phases = [
             {
@@ -74,21 +85,34 @@ class PipelineEventGrid(GridPlot):
         wind_stats   = {}
 
         for station in stations:
+            full_name = STATION_NAMES.get(station, station)
             self.setupParameters(station=station, sd=sd_str, ed=ed_str)
             try:
                 wave, wind = self.getData()
-                if wave.empty or wind.empty:
-                    logger.warning(f"No data for {station} {label} — skipping")
-                    continue
 
-                database_wave(self, wave)
-                database_wind(self, wind)
+                # ── Wave ────────────────────────────────────────
+                if wave.empty or wave["wave_height"].notna().sum() < MIN_ROWS:
+                    logger.warning(f"Insufficient wave data for {station} {label} — placeholder")
+                    NoDataPlot.buildAndSave(
+                        full_name, "wave", sd_str, ed_str,
+                        os.path.join(output_dir, f"{event_name.replace(' ','_')}_{station}_{fname_tag}_wave")
+                    )
+                else:
+                    database_wave(self, wave)
+                    wave_stats[station]   = self.getMeasurementStats(wave, sd_str, ed_str, "wave_height")
+                    wave_results[station] = self.WaveBins(wave)
 
-                wave_stats[station] = self.getMeasurementStats(wave, sd_str, ed_str, "wave_height")
-                wind_stats[station] = self.getMeasurementStats(wind, sd_str, ed_str, "wind_speed")
-
-                wave_results[station] = self.WaveBins(wave)
-                wind_results[station] = self.WindBins(wind)
+                # ── Wind ────────────────────────────────────────
+                if wind.empty or wind["wind_speed"].notna().sum() < MIN_ROWS:
+                    logger.warning(f"Insufficient wind data for {station} {label} — placeholder")
+                    NoDataPlot.buildAndSave(
+                        full_name, "wind", sd_str, ed_str,
+                        os.path.join(output_dir, f"{event_name.replace(' ','_')}_{station}_{fname_tag}_wind")
+                    )
+                else:
+                    database_wind(self, wind)
+                    wind_stats[station]   = self.getMeasurementStats(wind, sd_str, ed_str, "wind_speed")
+                    wind_results[station] = self.WindBins(wind)
 
             except Exception as e:
                 logger.error(f"Skipping {station}: {e}")
@@ -110,6 +134,7 @@ class PipelineEventGrid(GridPlot):
 
 
 if __name__ == "__main__":
+    import os
     stations = ['AN', 'SR', 'PL', 'GR']
     PipelineEventGrid().runEvent(
         stations    = stations,

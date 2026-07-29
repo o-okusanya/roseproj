@@ -1,21 +1,32 @@
 import sys
+
 sys.path.append(r"C:\Users\ncbof\hypoxia\cbibsbaseproj")
 sys.path.append(r"C:\Users\ncbof\hypoxia\cbibsbaseproj\cbibsbase")
 
+import os
 import logging
+
 logger = logging.getLogger(__name__)
 
 from src.slDb.DBWindMgr import DBWindMgr
 from src.slDb.DBWaveMgr import DBWaveMgr
 from cfg.dirconfig import DirManager
 
+# Target database directory inside dataOutput/
+ROOT_DB_DIR = r"C:\Users\ncbof\hypoxia\roseproj\dataOutput\db"
+
+
 def database_wave(self, df):
-    db_dir = DirManager.getDbDir()
-    mgr    = DBWaveMgr(self.station)
-    conn   = mgr.getSqlLiteConnection(db_dir)
+    if df is None or df.empty:
+        logger.warning(f"No wave dataframe to write for {self.station}")
+        return
+
+    db_dir = DirManager.getDbDir(ROOT_DB_DIR)
+    mgr = DBWaveMgr(self.station)
+    conn = mgr.getSqlLiteConnection(db_dir)
 
     begin = int(df["epoch"].min())
-    end   = int(df["epoch"].max())
+    end = int(df["epoch"].max())
 
     cur = conn.cursor()
     cur.execute("BEGIN TRANSACTION")
@@ -32,7 +43,7 @@ def database_wave(self, df):
             "VALUES (?,?,?,?,?,?,?,?)",
             (
                 int(row["epoch"]),
-                row.get("wave_dir"),    "degrees",
+                row.get("wave_dir"), "degrees",
                 row.get("wave_period"), "s",
                 row.get("wave_height"), "m",
                 row.get("wave_height_qa")
@@ -40,15 +51,23 @@ def database_wave(self, df):
         )
     conn.commit()
     conn.close()
-    logger.info(f"Saved {len(df)} wave rows for {self.station}")
+
+    msg = f"[DATABASE] Successfully saved {len(df)} wave rows for station {self.station} -> {db_dir}"
+    logger.info(msg)
+    print(msg)
+
 
 def database_wind(self, df):
-    db_dir = DirManager.getDbDir()
-    mgr    = DBWindMgr(self.station)
-    conn   = mgr.getSqlLiteConnection(db_dir)
+    if df is None or df.empty:
+        logger.warning(f"No wind dataframe to write for {self.station}")
+        return
+
+    db_dir = DirManager.getDbDir(ROOT_DB_DIR)
+    mgr = DBWindMgr(self.station)
+    conn = mgr.getSqlLiteConnection(db_dir)
 
     begin = int(df["epoch"].min())
-    end   = int(df["epoch"].max())
+    end = int(df["epoch"].max())
 
     cur = conn.cursor()
     cur.execute("BEGIN TRANSACTION")
@@ -64,11 +83,14 @@ def database_wind(self, df):
             (
                 int(row["epoch"]),
                 row.get("wind_speed"), "kt",
-                row.get("wind_dir"),   "degrees",
+                row.get("wind_dir"), "degrees",
                 None, None,
                 row.get("wind_speed_qa")
             )
         )
     conn.commit()
     conn.close()
-    logger.info(f"Saved {len(df)} wind rows for {self.station}")
+
+    msg = f"[DATABASE] Successfully saved {len(df)} wind rows for station {self.station} -> {db_dir}"
+    logger.info(msg)
+    print(msg)
