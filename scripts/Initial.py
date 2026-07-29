@@ -66,7 +66,8 @@ class Initializer(APIConfig):
         total_s = (ed_dt - sd_dt).total_seconds()
 
         diffs = df_window.sort_values("epoch")["epoch"].diff().dropna()
-        normal = diffs[diffs <= 3600]
+        # Filter out 0 and negative time diffs caused by duplicate API timestamps
+        normal = diffs[(diffs > 0) & (diffs <= 3600)]
         interval_s = int(normal.min()) if len(normal) > 0 else 360
 
         expected = int(total_s / interval_s) + 1
@@ -115,7 +116,7 @@ class Initializer(APIConfig):
             curr_avg_dir   = f_curr_avg_dir.result()
             curr_dir       = f_curr_dir.result()
 
-        # ── Process Wave Chunk ────────────────────────────────
+        # Process Wave Chunk
         df_wave = pd.DataFrame()
         if not wave_height.empty and "epoch" in wave_height.columns:
             wave_height = wave_height.rename(columns={"value": "wave_height", "qa": "wave_height_qa"})
@@ -128,7 +129,7 @@ class Initializer(APIConfig):
             if not wave_per.empty:
                 df_wave = pd.merge(df_wave, wave_per, on="epoch", how="outer")
 
-        # ── Process Wind Chunk ────────────────────────────────
+        # Process Wind Chunk
         df_wind = pd.DataFrame()
         if not wind_speed.empty and "epoch" in wind_speed.columns:
             wind_speed = wind_speed.rename(columns={"value": "wind_speed", "qa": "wind_speed_qa"})
@@ -144,7 +145,7 @@ class Initializer(APIConfig):
                 wind_g["wind_gust"] = wind_g["wind_gust"] * ms_to_knots
                 df_wind = pd.merge(df_wind, wind_g, on="epoch", how="outer")
 
-        # ── Process Currents Chunk ─────────────────────────────
+        # Process Currents Chunk
         # Fallback logic: prefer average speed/direction, use standard if empty
         df_c_speed = curr_avg_spd if not curr_avg_spd.empty else curr_spd
         df_c_dir   = curr_avg_dir if not curr_avg_dir.empty else curr_dir

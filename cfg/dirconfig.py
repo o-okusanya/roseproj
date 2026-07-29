@@ -26,13 +26,13 @@ class DirManager:
         self.logs     = os.path.join(root_dir, "logs")
         self.db       = os.path.join(root_dir, "db")
 
-    # ── Logging ───────────────────────────────────────────────
+    # Logging
     def getLogPath(self, log_name):
         """Get path for a log file, creating the logs dir if needed."""
         os.makedirs(self.logs, exist_ok=True)
         return os.path.join(self.logs, log_name)
 
-    # ── Individual Rose Plots (cirp) ──────────────────────────
+    # Individual Rose Plots (cirp)
     def getIndividualDir(self, station, time_range):
         """
         cirp/AN/1/
@@ -59,7 +59,7 @@ class DirManager:
         d = self.getIndividualDir(station, time_range)
         return os.path.join(d, f"currents_rs.{suffix}")
 
-    # ── Combined Rose Plots (ccrp) ────────────────────────────
+    # Combined Rose Plots (ccrp)
     def getCombinedDir(self, time_range):
         """
         ccrp/1/
@@ -75,7 +75,7 @@ class DirManager:
         d = self.getCombinedDir(time_range)
         return os.path.join(d, f"cplot.{suffix}")
 
-    # ── Rolling 24hr Plots (cr24p) ────────────────────────────
+    # Rolling 24hr Plots (cr24p)
     def getRollingDir(self, station):
         """cr24p/AN/"""
         path = os.path.join(self.cr24p, station)
@@ -97,7 +97,7 @@ class DirManager:
         d = self.getRollingDir(station)
         return os.path.join(d, f"currents_wr.{suffix}")
 
-    # ── Seasonal Plots ────────────────────────────────────────
+    # Seasonal Plots
     def getSeasonalDir(self, year, season):
         """seasonal/2026/winter/"""
         path = os.path.join(self.seasonal, str(year), season)
@@ -109,21 +109,21 @@ class DirManager:
         d = self.getSeasonalDir(year, season)
         return os.path.join(d, f"{year}_{season}_ss_{size}.{suffix}")
 
-    # ── Event Plots ───────────────────────────────────────────
+    # Event Plots
     def getEventDir(self, event_name):
         """events/Hurricane_IDA/"""
         path = os.path.join(self.events, event_name)
         os.makedirs(path, exist_ok=True)
         return path
 
-    # ── Database ──────────────────────────────────────────────
+    # Database
     @staticmethod
     def getDbDir(db_path="db"):
         """db/"""
         os.makedirs(db_path, exist_ok=True)
         return db_path
 
-    # ── Remove a plot file ────────────────────────────────────
+    # Remove a plot file
     def removePlot(self, path):
         """Remove a plot file if it exists — used when sensor goes offline."""
         if os.path.exists(path):
@@ -132,7 +132,7 @@ class DirManager:
         else:
             logger.debug(f"Plot not found to remove: {path}")
 
-    # ── Create all root directories ───────────────────────────
+    # Create all root directories
     def createAll(self):
         """Create all top-level directories at project startup."""
         for path in [self.cirp, self.ccrp, self.cr24p,

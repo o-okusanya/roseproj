@@ -4,20 +4,20 @@ from cfg.loggingconfig import setup_logging
 from scripts.GridPlot import GridPlot
 from scripts.IndividualPlot import PlotIndividual
 from scripts.NoDataPlot import NoDataPlot
-from cfg.databaseconfig import database_wave, database_wind
+from cfg.databaseconfig import database_wave, database_wind, database_currents
 from cfg.dirconfig import DirManager
 from cfg.seasonconfig import lastseason, currentseason
 
 setup_logging()
 
-STATIONS   = ['AN', 'SR', 'PL', 'UP', 'GR', 'BH', 'YS']
-MIN_ROWS = 120
-ROOT_DIR = r"C:\Users\ncbof\hypoxia\roseproj\dataOutput"
+STATIONS  = ['AN', 'SR', 'PL', 'UP', 'GR', 'BH', 'YS']
+MIN_ROWS  = 120
+ROOT_DIR  = r"C:\Users\ncbof\hypoxia\roseproj\dataOutput"
 
 STATION_NAMES = {
-    "AN": "Annapolis",      "SR": "Stingray Point",
-    "PL": "Point Lookout",  "UP": "Upper Potomac",
-    "GR": "Gooses Reef",    "BH": "Baltimore Harbour",
+    "AN": "Annapolis",        "SR": "Stingray Point",
+    "PL": "Point Lookout",    "UP": "Upper Potomac",
+    "GR": "Gooses Reef",      "BH": "Baltimore Harbour",
     "YS": "York Spit"
 }
 
@@ -43,7 +43,7 @@ class RunSeasonal(GridPlot, PlotIndividual):
                 wave, wind, currents = self.getData()
 
                 # ── Wave ────────────────────────────────────────
-                if wave.empty or wave["wave_height"].notna().sum() < MIN_ROWS:
+                if wave.empty or ("wave_height" in wave.columns and wave["wave_height"].notna().sum() < MIN_ROWS):
                     logger.warning(f"Insufficient wave data for {station} — placeholder")
                     dirs.removePlot(dirs.getSeasonalPlotPath(year, season, size="wave"))
                     NoDataPlot.buildAndSave(
@@ -65,7 +65,7 @@ class RunSeasonal(GridPlot, PlotIndividual):
                     )
 
                 # ── Wind ────────────────────────────────────────
-                if wind.empty or wind["wind_speed"].notna().sum() < MIN_ROWS:
+                if wind.empty or ("wind_speed" in wind.columns and wind["wind_speed"].notna().sum() < MIN_ROWS):
                     logger.warning(f"Insufficient wind data for {station} — placeholder")
                     dirs.removePlot(dirs.getSeasonalPlotPath(year, season, size="wind"))
                     NoDataPlot.buildAndSave(
@@ -87,7 +87,7 @@ class RunSeasonal(GridPlot, PlotIndividual):
                     )
 
                 # ── Currents ─────────────────────────────────────
-                if currents.empty or currents["current_speed"].notna().sum() < MIN_ROWS:
+                if currents.empty or ("current_speed" in currents.columns and currents["current_speed"].notna().sum() < MIN_ROWS):
                     logger.warning(f"Insufficient currents data for {station} — placeholder")
                     dirs.removePlot(dirs.getSeasonalPlotPath(year, season, size="currents"))
                     NoDataPlot.buildAndSave(
@@ -95,6 +95,7 @@ class RunSeasonal(GridPlot, PlotIndividual):
                         dirs.getSeasonalPlotPath(year, season, size="currents")
                     )
                 else:
+                    database_currents(self, currents)
                     c_stats               = self.getMeasurementStats(currents, sd, ed, "current_speed")
                     curr_stats[station]   = c_stats
                     curr_grouped          = self.CurrentsBins(currents)

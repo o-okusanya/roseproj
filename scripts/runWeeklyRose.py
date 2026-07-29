@@ -45,7 +45,7 @@ class RunWeekly(GridPlot, PlotIndividual):
             try:
                 wave, wind, currents = self.getData()
 
-                # ── Wave ────────────────────────────────────────
+                # Wave
                 if wave.empty or wave["wave_height"].notna().sum() < MIN_ROWS:
                     logger.warning(f"Insufficient wave data for {station} — placeholder")
                     dirs.removePlot(dirs.getIndividualWavePath(station, TIME_RANGE, "html"))
@@ -68,7 +68,7 @@ class RunWeekly(GridPlot, PlotIndividual):
                         output_dir = dirs.getIndividualDir(station, TIME_RANGE)
                     )
 
-                # ── Wind ────────────────────────────────────────
+                # Wind
                 if wind.empty or wind["wind_speed"].notna().sum() < MIN_ROWS:
                     logger.warning(f"Insufficient wind data for {station} — placeholder")
                     dirs.removePlot(dirs.getIndividualWindPath(station, TIME_RANGE, "html"))
@@ -91,7 +91,7 @@ class RunWeekly(GridPlot, PlotIndividual):
                         output_dir = dirs.getIndividualDir(station, TIME_RANGE)
                     )
 
-                # ── Currents ─────────────────────────────────────
+                # Currents
                 if currents.empty or currents["current_speed"].notna().sum() < MIN_ROWS:
                     logger.warning(f"Insufficient currents data for {station} — placeholder")
                     dirs.removePlot(dirs.getIndividualCurrentsPath(station, TIME_RANGE, "html"))

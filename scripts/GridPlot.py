@@ -117,7 +117,7 @@ class GridPlot(Initializer):
         for i, st in enumerate(stations):
             row = i + 1
 
-            # ── 1. Wave Column ─────────────────────────────────
+            # Wave Column
             if st in wave_results and not wave_results[st].empty:
                 w_fig = px.bar_polar(
                     wave_results[st], r="count", theta="dir_bin", color="spd_bin",
@@ -136,7 +136,7 @@ class GridPlot(Initializer):
                 self._add_nodata_trace(fig, row, 1, "Wave", show_legend=not seen_nodata)
                 seen_nodata = True
 
-            # ── 2. Wind Column ─────────────────────────────────
+            # Wind Column
             if st in wind_results and not wind_results[st].empty:
                 n_fig = px.bar_polar(
                     wind_results[st], r="count", theta="dir_bin", color="spd_bin",
@@ -155,7 +155,7 @@ class GridPlot(Initializer):
                 self._add_nodata_trace(fig, row, 2, "Wind", show_legend=not seen_nodata)
                 seen_nodata = True
 
-            # ── 3. Currents Column (if active) ────────────────
+            # Currents Column (if active)
             if cols == 3:
                 if current_results and st in current_results and not current_results[st].empty:
                     c_fig = px.bar_polar(
