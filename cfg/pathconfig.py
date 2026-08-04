@@ -5,11 +5,6 @@ PROJECT_NAME = "roseproj"
 CBIBS_NAME   = "cbibsbaseproj"
 
 def getRootDir(proj_name, the_file):
-    """
-    Walk up the directory tree from the_file until proj_name is found.
-    Returns the full path to the project root directory.
-    Works on Windows, Linux, and Mac.
-    """
     path, directory = os.path.split(os.path.abspath(the_file))
     while directory and directory != proj_name:
         path, directory = os.path.split(path)
