@@ -31,7 +31,7 @@ PROJECT_ROOT = getRootDir(PROJECT_NAME, _THIS_FILE)
 OUTPUT_ROOT  = os.path.join(PROJECT_ROOT, "dataOutput")
 DB_ROOT      = os.path.join(OUTPUT_ROOT,  "db")
 LOG_ROOT     = os.path.join(OUTPUT_ROOT,  "logs")
-API_ROOT     = PROJECT_ROOT   # api.ini lives in PROJECT_ROOT/cfg/
+API_ROOT     = PROJECT_ROOT
 
 # cbibsbaseproj — walks up then back down
 # Assumes cbibsbaseproj is a sibling of roseproj
