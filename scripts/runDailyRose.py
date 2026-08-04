@@ -8,13 +8,14 @@ from scripts.NoDataPlot import NoDataPlot
 from cfg.databaseconfig import database_wave, database_wind
 from cfg.dirconfig import DirManager
 from cfg.apiconfig import getStationNames
+from cfg.pathconfig import OUTPUT_ROOT
 
 setup_logging()
 
 STATIONS   = ['AN', 'SR', 'PL', 'UP', 'GR', 'BH', 'YS']
 TIME_RANGE   = 1
 MIN_ROWS     = 120   # 12 hours at 6 min intervals
-ROOT_DIR     = r"C:\Users\ncbof\hypoxia\roseproj\dataOutput"
+ROOT_DIR = OUTPUT_ROOT
 
 STATION_NAMES = getStationNames()
 

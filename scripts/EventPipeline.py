@@ -7,6 +7,7 @@ from scripts.IndividualPlot import PlotIndividual
 from scripts.NoDataPlot import NoDataPlot
 from cfg.databaseconfig import database_wave, database_wind
 from cfg.dirconfig import DirManager
+from cfg.pathconfig import OUTPUT_ROOT
 
 setup_logging()
 
@@ -16,7 +17,7 @@ STATION_NAMES = {
     "GR": "Gooses Reef"
 }
 MIN_ROWS = 120
-ROOT_DIR = r"C:\Users\ncbof\hypoxia\roseproj\dataOutput"
+ROOT_DIR = OUTPUT_ROOT
 
 class PipelineEventGrid(GridPlot, PlotIndividual):
     def runEvent(self, stations, event_name, event_sd, event_ed, window_days=1):

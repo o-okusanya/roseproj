@@ -42,13 +42,13 @@ class PlotIndividual(Initializer):
             r="count",
             theta="dir_bin",
             color="spd_bin",
-            hover_data={"pct": ":.1f%", "count": True},
+            hover_data={"pct": ":.1f%%", "count": True},
             color_discrete_map=spd_colors,
             category_orders={"dir_bin": dir_labels, "spd_bin": spd_labels},
             labels={
                 "spd_bin": "Wind Speed (kt)",
                 "count":   "Observations",
-                "pct":     "Frequency",
+                "pct":     "Frequency (%)",
                 "dir_bin": "Direction"
             }
         )
@@ -93,13 +93,13 @@ class PlotIndividual(Initializer):
             r="count",
             theta="dir_bin",
             color="hgt_bin",
-            hover_data={"pct": ":.1f%", "count": True},
+            hover_data={"pct": ":.1f%%", "count": True},
             color_discrete_map=hgt_colors,
             category_orders={"dir_bin": dir_labels, "hgt_bin": hgt_labels},
             labels={
                 "hgt_bin": "Wave Height (m)",
                 "count":   "Observations",
-                "pct":     "Frequency",
+                "pct":     "Frequency (%)",
                 "dir_bin": "Direction"
             }
         )
@@ -144,13 +144,13 @@ class PlotIndividual(Initializer):
             r="count",
             theta="dir_bin",
             color="spd_bin",
-            hover_data={"pct": ":.1f%", "count": True},
+            hover_data={"pct": ":.1f%&", "count": True},
             color_discrete_map=current_colors,
             category_orders={"dir_bin": dir_labels, "spd_bin": current_spd_labels},
             labels={
                 "spd_bin": "Current Speed (kt)",
                 "count":   "Observations",
-                "pct":     "Frequency",
+                "pct":     "Frequency (%)",
                 "dir_bin": "Direction"
             }
         )
@@ -159,7 +159,7 @@ class PlotIndividual(Initializer):
             angularaxis=dict(direction="clockwise", rotation=90),
             radialaxis=dict(showticklabels=False, ticks=""))
         fig.update_layout(
-            title=dict(text=subtitle, x=0.5, xanchor="center", y=0.98, yanchor="top"),
+            title=dict(text=subtitle, x=0.5, xanchor="center", y=0.97, yanchor="top"),
             template="plotly_white",
             width=1200, height=700,
             margin=dict(t=160),

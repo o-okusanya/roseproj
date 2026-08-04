@@ -117,7 +117,7 @@ class GridPlot(Initializer):
                     hover_data={"pct": ":.1f%", "count": True},
                     color_discrete_map=hgt_colors,
                     category_orders={"dir_bin": dir_labels, "spd_bin": hgt_labels},
-                    labels={"spd_bin": "Wave Height (m)", "count": "Observations", "pct": "Frequency"}
+                    labels={"spd_bin": "Wave Height (m)", "count": "Observations", "pct": "Frequency (%)"}
                 )
                 for tr in w_fig.data:
                     tr.legendgroup = f"wave_{tr.name}"
@@ -136,7 +136,7 @@ class GridPlot(Initializer):
                     hover_data={"pct": ":.1f%", "count": True},
                     color_discrete_map=spd_colors,
                     category_orders={"dir_bin": dir_labels, "spd_bin": spd_labels},
-                    labels={"spd_bin": "Wind Speed (kt)", "count": "Observations", "pct": "Frequency"}
+                    labels={"spd_bin": "Wind Speed (kt)", "count": "Observations", "pct": "Frequency (%)"}
                 )
                 for tr in n_fig.data:
                     tr.legendgroup = f"wind_{tr.name}"
@@ -153,10 +153,10 @@ class GridPlot(Initializer):
                 if current_results and st in current_results and not current_results[st].empty:
                     c_fig = px.bar_polar(
                         current_results[st], r="count", theta="dir_bin", color="spd_bin",
-                        hover_data={"pct": ":.1f%", "count": True},
+                        hover_data={"pct": ":.1f%%", "count": True},
                         color_discrete_map=current_colors,
                         category_orders={"dir_bin": dir_labels, "spd_bin": current_spd_labels},
-                        labels={"spd_bin": "Current Speed (kt)", "count": "Observations", "pct": "Frequency"}
+                        labels={"spd_bin": "Current Speed (kt)", "count": "Observations", "pct": "Frequency (%)"}
                     )
                     for tr in c_fig.data:
                         tr.legendgroup = f"curr_{tr.name}"

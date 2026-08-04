@@ -8,12 +8,13 @@ from cfg.databaseconfig import database_wave, database_wind, database_currents
 from cfg.dirconfig import DirManager
 from cfg.seasonconfig import lastseason, currentseason
 from cfg.apiconfig import getStationNames
+from cfg.pathconfig import OUTPUT_ROOT
 
 setup_logging()
 
 STATIONS  = ['AN', 'SR', 'PL', 'UP', 'GR', 'BH', 'YS']
 MIN_ROWS  = 120
-ROOT_DIR  = r"C:\Users\ncbof\hypoxia\roseproj\dataOutput"
+ROOT_DIR = OUTPUT_ROOT
 
 STATION_NAMES = getStationNames()
 
@@ -21,9 +22,9 @@ class RunSeasonal(GridPlot, PlotIndividual):
     def run(self, stations):
         dirs = DirManager(ROOT_DIR)
 
-        season, year, sd, ed = currentseason() #testing
+        # season, year, sd, ed = currentseason() #testing
 
-        # season, year, sd, ed = lastseason() #previous season actual
+        season, year, sd, ed = lastseason() #previous season actual
 
         logger.info(f"[seasonal] {season.title()} {year} — {sd} -> {ed}")
 

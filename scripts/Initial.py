@@ -7,7 +7,7 @@ from datetime import datetime, timedelta, timezone
 from cfg.apiconfig import APIConfig
 
 # Direction Bins (N, NE, E, SE, S, SW, W, NW)
-dir_bins    = np.arange(0, 361, 45)
+dir_bins = [0, 45, 90, 135, 180, 225, 270, 315, 360]
 dir_labels  = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"]
 
 # Wave Height Bins (m)
@@ -229,7 +229,7 @@ class Initializer(APIConfig):
 
         logger.debug(f"Wave grouped shape: {wavegrouped.shape}")
         return wavegrouped
-    
+
     def WindBins(self, wind):
         wind["dir_bin"] = pd.cut(
             wind["wind_dir"],
