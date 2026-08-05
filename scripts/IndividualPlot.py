@@ -171,9 +171,15 @@ class PlotIndividual(Initializer):
 
     def save(self, fig, fname, output_dir):
         os.makedirs(output_dir, exist_ok=True)
-        fig.write_html(os.path.join(output_dir,  f"{fname}.html"))
-        fig.write_image(os.path.join(output_dir, f"{fname}.png"), scale=2)
-        fig.write_image(os.path.join(output_dir, f"{fname}.svg"), scale=2)
+        
+        fig.write_html(os.path.join(output_dir, f"{fname}.html"))
+
+        # 2. Wrap the PNG/SVG export in try...except so server missing libraries won't stop the pipeline
+        try:
+            fig.write_image(os.path.join(output_dir, f"{fname}.png"), scale=2)
+            fig.write_image(os.path.join(output_dir, f"{fname}.svg"), scale=2)
+        except Exception as e:
+            logger.error(f"Failed to export static image ({fname}) due to system/rendering error: {e}")
 
     def plotWind(self, wind_grouped, fname, sd=None, ed=None,
                  wind_stats=None, output_dir=None, timestamp=None):

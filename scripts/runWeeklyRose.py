@@ -5,7 +5,7 @@ from datetime import datetime, timedelta, timezone
 from scripts.GridPlot import GridPlot
 from scripts.IndividualPlot import PlotIndividual
 from scripts.NoDataPlot import NoDataPlot
-from cfg.databaseconfig import database_wave, database_wind
+from cfg.databaseconfig import database_wave, database_wind, database_currents
 from cfg.dirconfig import DirManager
 from cfg.apiconfig import getStationNames
 from cfg.pathconfig import OUTPUT_ROOT
@@ -97,6 +97,7 @@ class RunWeekly(GridPlot, PlotIndividual):
                         dirs.getIndividualCurrentsPath(station, TIME_RANGE)
                     )
                 else:
+                    database_currents(self, currents)
                     c_stats               = self.getMeasurementStats(currents, sd, ed, "current_speed")
                     curr_stats[station]   = c_stats
                     curr_grouped          = self.CurrentsBins(currents)
