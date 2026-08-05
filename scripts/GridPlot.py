@@ -113,7 +113,7 @@ class GridPlot(Initializer):
             # Wave Column
             if st in wave_results and not wave_results[st].empty:
                 w_fig = px.bar_polar(
-                    wave_results[st], r="count", theta="dir_bin", color="spd_bin",
+                    wave_results[st], r="count", theta="dir_bin", color="hgt_bin",
                     hover_data={"pct": ":.1f%", "count": True},
                     color_discrete_map=hgt_colors,
                     category_orders={"dir_bin": dir_labels, "spd_bin": hgt_labels},
