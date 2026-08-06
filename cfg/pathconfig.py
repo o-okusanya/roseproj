@@ -1,7 +1,7 @@
 import os
 import sys
 
-PROJECT_NAME = "roseproj"
+PROJECT_NAME = "roseprojpart2"
 CBIBS_NAME   = "cbibsbaseproj"
 
 def getRootDir(proj_name, the_file):

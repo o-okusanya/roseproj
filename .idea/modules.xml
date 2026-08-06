@@ -3,7 +3,7 @@
   <component name="ProjectModuleManager">
     <modules>
       <module fileurl="file://$PROJECT_DIR$/../cbibsbaseproj/.idea/cbibsbaseproj.iml" filepath="$PROJECT_DIR$/../cbibsbaseproj/.idea/cbibsbaseproj.iml" />
-      <module fileurl="file://$PROJECT_DIR$/.idea/roseproj.iml" filepath="$PROJECT_DIR$/.idea/roseproj.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/roseprojpart2.iml" filepath="$PROJECT_DIR$/.idea/roseprojpart2.iml" />
     </modules>
   </component>
 </project>

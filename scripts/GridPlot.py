@@ -189,10 +189,8 @@ class GridPlot(Initializer):
 
         return fig
 
-    def save(self, fig, fname, output_dir=None):
-        if output_dir is None:
-            output_dir = "."
+    def save(self, fig, fname, output_dir):
+        from cfg.imageexport import save_all
         os.makedirs(output_dir, exist_ok=True)
-        fig.write_html(os.path.join(output_dir, f"{fname}.html"))
-        fig.write_image(os.path.join(output_dir, f"{fname}.png"), scale=2)
-        fig.write_image(os.path.join(output_dir, f"{fname}.svg"), scale=2)
+        base = os.path.join(output_dir, fname)
+        save_all(fig, base)

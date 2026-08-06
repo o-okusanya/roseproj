@@ -101,11 +101,10 @@ class NoDataPlot:
 
     @staticmethod
     def save(fig, path):
-        """Save the placeholder to HTML and SVG."""
-        os.makedirs(os.path.dirname(path), exist_ok=True)
+        from cfg.imageexport import save_all
         base = os.path.splitext(path)[0]
-        fig.write_html(f"{base}.html")
-        fig.write_image(f"{base}.svg", scale=2)
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        save_all(fig, base)
         logger.info(f"Saved no-data placeholder: {base}")
 
     @staticmethod

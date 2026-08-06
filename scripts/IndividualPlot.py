@@ -170,10 +170,10 @@ class PlotIndividual(Initializer):
         return fig
 
     def save(self, fig, fname, output_dir):
+        from cfg.imageexport import save_all
         os.makedirs(output_dir, exist_ok=True)
-        fig.write_html(os.path.join(output_dir,  f"{fname}.html"))
-        fig.write_image(os.path.join(output_dir, f"{fname}.png"), scale=2)
-        fig.write_image(os.path.join(output_dir, f"{fname}.svg"), scale=2)
+        base = os.path.join(output_dir, fname)
+        save_all(fig, base)
 
     def plotWind(self, wind_grouped, fname, sd=None, ed=None,
                  wind_stats=None, output_dir=None, timestamp=None):
