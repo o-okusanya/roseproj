@@ -28,9 +28,10 @@ _THIS_FILE   = os.path.abspath(__file__)
 PROJECT_ROOT = getRootDir(PROJECT_NAME, _THIS_FILE)
 
 # Derived paths — platform independent
-OUTPUT_ROOT  = os.path.join(PROJECT_ROOT, "dataOutput")
-DB_ROOT      = os.path.join(OUTPUT_ROOT,  "db")
-LOG_ROOT     = os.path.join(OUTPUT_ROOT,  "logs")
+#OUTPUT_ROOT  = os.path.join(PROJECT_ROOT, "dataOutput") #Update to local path if testing
+OUTPUT_ROOT  = r"/var/www/html/cbibs/wr"
+DB_ROOT      = os.path.join(PROJECT_ROOT,  "db")
+LOG_ROOT     = os.path.join(PROJECT_ROOT,  "logs")
 API_ROOT     = PROJECT_ROOT
 
 # cbibsbaseproj — walks up then back down

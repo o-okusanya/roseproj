@@ -4,7 +4,7 @@ from cfg.loggingconfig import setup_logging
 from datetime import datetime, timedelta, timezone
 from scripts.IndividualPlot import PlotIndividual
 from scripts.NoDataPlot import NoDataPlot
-from cfg.databaseconfig import database_wave, database_wind
+from cfg.databaseconfig import database_wave, database_wind, database_currents
 from cfg.dirconfig import DirManager
 from cfg.apiconfig import getStationNames
 from cfg.pathconfig import OUTPUT_ROOT
@@ -90,6 +90,7 @@ class RunRolling24(PlotIndividual):
                         dirs.getRollingCurrentsPath(station)
                     )
                 else:
+                    database_currents(self, currents)
                     c_stats      = self.getMeasurementStats(currents, sd, ed, "current_speed")
                     curr_grouped = self.CurrentsBins(currents)
                     self.plotCurrents(

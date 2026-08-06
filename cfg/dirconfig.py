@@ -1,5 +1,6 @@
 import os
 import logging
+from cfg.pathconfig import LOG_ROOT, DB_ROOT
 logger = logging.getLogger(__name__)
 
 PROJECT_NAME = "roseproj"
@@ -23,8 +24,8 @@ class DirManager:
         self.cr24p    = os.path.join(root_dir, "cr24p")
         self.seasonal = os.path.join(root_dir, "seasonal")
         self.events   = os.path.join(root_dir, "events")
-        self.logs     = os.path.join(root_dir, "logs")
-        self.db       = os.path.join(root_dir, "db")
+        self.logs     = LOG_ROOT
+        self.db       = DB_ROOT
 
     # Logging
     def getLogPath(self, log_name):
@@ -118,7 +119,7 @@ class DirManager:
 
     # Database
     @staticmethod
-    def getDbDir(db_path="db"):
+    def getDbDir(db_path=DB_ROOT):
         """db/"""
         os.makedirs(db_path, exist_ok=True)
         return db_path
